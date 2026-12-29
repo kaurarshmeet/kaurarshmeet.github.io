@@ -80,7 +80,7 @@ h3.sub{margin:28px 0 6px;font:500 15px var(--sans)}
 .rungs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .rungs figure{margin:0;transition:opacity .25s,transform .25s}
 .rungs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:3px;border:2px solid transparent}
-.rungs figure.on img{border-color:var(--acc)}.rungs figure.dim{opacity:.55}
+.rungs figure.on img{border-color:var(--acc)}.rungs figure.dim{opacity:1}
 .rungs .na{aspect-ratio:1;border:1px dashed var(--rule);border-radius:3px;display:grid;place-items:center;font-size:11px;color:var(--muted);text-align:center;padding:4px}
 .rungs figcaption{font-size:11px;text-align:center}
 .pies{display:flex;flex-wrap:wrap;gap:28px;margin:10px 0 14px}
