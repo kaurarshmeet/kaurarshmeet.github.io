@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virtual CK16 staining</title>
+<meta name="claude:search" content="An interactive page about predicting CK16 immunohistochemistry staining in skin from H&E images. Move a context window over a drawn section at three scales, toggle a code fix to watch gradients reach the generator, and perturb a generated stain to see biology-aware metrics respond. Warm off-white, monospace.">
+<meta name="theme-color" content="#faf4ed">
+<link rel="stylesheet" href="../demo.css">
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
+.sec{position:relative;cursor:crosshair;touch-action:none}
+.sec canvas{aspect-ratio:3/2}
+.win{position:absolute;border:2px solid #fff;box-shadow:0 0 0 1px #0006;pointer-events:none;border-radius:2px}
+.crops{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.crops canvas{aspect-ratio:1}
+.crops p{margin:2px 0 0;font-size:11.5px;color:var(--muted)}
+.mrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.mrow canvas{aspect-ratio:1}
+svg.flow{width:100%;height:auto;display:block;margin-top:4px}svg.flow text{font:11.5px var(--mono)}svg.flow text:not([fill]){fill:var(--fg)}svg.flow rect{fill:var(--panel);stroke:var(--rule)}
+.bugs{padding-left:1.1em;font-size:13px;color:var(--muted)}.bugs li{margin:6px 0}.bugs b{color:var(--fg);font-weight:500;margin-right:6px}
+@keyframes flow{to{stroke-dashoffset:-24}}.gr{stroke:var(--acc);stroke-width:2.5;stroke-dasharray:8 4;fill:none;animation:flow .6s linear infinite}.gr.cut{stroke:var(--bad);animation:none;opacity:.5}
+.meter .r{display:grid;grid-template-columns:150px minmax(0,1fr) 54px;gap:8px;align-items:center;font-size:12.5px;margin:8px 0}
+.meter .t{position:relative;height:12px;background:var(--panel);border-radius:2px}
+.meter .f{position:absolute;inset:0 auto 0 0;border-radius:2px;transition:width .3s}
+.meter .ref{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--fg)}
+@media(max-width:640px){.two{grid-template-columns:minmax(0,1fr)}.meter .r{grid-template-columns:minmax(0,1fr) 54px}.meter .t{grid-column:1/-1;grid-row:2}}
+</style>
+</head>
+<body>
+<main>
+<a class="home" href="../index.html">← arshmeet kaur</a>
+<p class="eyebrow">winetraub lab · stanford · project lead · presented at the structural biology poster session, 2026</p>
+<h1>Virtual CK16 staining for atopic dermatitis</h1>
+<p class="lede">Keratin 16 (CK16) marks skin cells that are dividing too fast: it shows up in atopic dermatitis and is nearly absent from normal skin. Seeing it takes an IHC stain on its own tissue section. I adapted ConfusionGAN, a CVPR 2024 H&amp;E→IHC model built for breast cancer, to predict CK16 staining in skin from ordinary H&amp;E. I proposed the project, pulled the slides from the Sarin Lab, and led modeling and evaluation.</p>
+<div class="stats">
+ <div><b>15.5%</b><span>better FD-DINOv2 than the baseline, from more spatial context</span></div>
+ <div><b>3 bugs</b><span>fixed in the ConfusionGAN code, one of which switched off its core loss</span></div>
+ <div><b>&gt;90%</b><span>accuracy of my CK16 positive/negative patch classifier</span></div>
+</div>
+
+<section>
+ <h2>what the model sees</h2>
+ <p class="cap">The slides were scanned at 40x, 0.254 µm per pixel, so ¼ mm of tissue is about 1,000 pixels, ½ mm about 2,000 and 1 mm about 4,000. The question from lab meeting: how much tissue does the model need to see to stain one pixel right? Move over the section. A ¼ mm patch shows a few cells; 1 mm shows how they sit in the thickened epidermis and the inflamed dermis. More context is what moved FD-DINOv2 by 15.5%.</p>
+ <div class="seg" id="sc"><button data-v=".25">¼ mm · ~1,000 px</button><button data-v=".5" aria-pressed="true">½ mm · ~2,000 px</button><button data-v="1">1 mm · ~4,000 px</button></div>
+ <div class="two">
+  <div class="sec" id="sec"><canvas id="he"></canvas><div class="win" id="win"></div></div>
+  <div class="crops">
+   <div><canvas id="cH"></canvas><p>H&amp;E patch (input)</p></div>
+   <div><canvas id="cI"></canvas><p>CK16 IHC (target)</p></div>
+  </div>
+ </div>
+ <p class="lt">Drawn tissue, not patient images. The section is about 2 mm wide.</p>
+</section>
+
+<section>
+ <h2>the bug that switched off ConfusionGAN</h2>
+ <p class="cap">ConfusionGAN's idea is a confusion loss: the generator learns from the discriminator's features. In the public code every feature was wrapped in .detach(), so no gradient ever reached the generator and the loss did nothing. Toggle the fix and follow the gradient.</p>
+ <div class="seg" id="bug"><button data-v="0" aria-pressed="true">original code</button><button data-v="1">my fix</button></div>
+ <svg class="flow" id="flow" viewBox="0 0 700 150" aria-label="Gradient flow from confusion loss back to the generator">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker>
+  <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--acc)"/></marker></defs>
+  <g class="nodes"></g>
+ </svg>
+ <ul class="bugs">
+  <li><b>feature detach</b> four .detach() calls in backward_G cut the confusion loss off from the generator</li>
+  <li><b>wrong pool</b> backward_E_HE read fake IHC from fake_B_pool instead of fake H&amp;E from fake_A_pool</li>
+  <li><b>stale .data</b> the image pool stored fakes with .data, which no longer detaches in modern PyTorch, so discriminator updates leaked into the generator</li>
+ </ul>
+</section>
+
+<section>
+ <h2>metrics that know what a stain means</h2>
+ <p class="cap">Distribution scores like FD compare overall image statistics, so a generated IHC can score well while staining the wrong cells. I designed two measures read straight off the stain. Perturb the generated tile and watch them move; both are computed from the pixels you see.</p>
+ <div class="ctl">
+  <label>membrane stain <input type="range" id="m" min="0" max="100" value="35"></label>
+  <label>nuclear density <input type="range" id="d" min="40" max="160" value="130"></label>
+ </div>
+ <div class="mrow">
+  <div><canvas id="ref"></canvas><p class="lt" style="margin:4px 0 0">reference IHC</p></div>
+  <div><canvas id="gen"></canvas><p class="lt" style="margin:4px 0 0">generated IHC</p></div>
+ </div>
+ <div class="meter" id="met"></div>
+ <p class="lt">Bars show the generated tile; the black tick is the reference. Membrane stain is the share of brown (DAB) pixels; nuclear density is the share of blue nuclear pixels.</p>
+</section>
+
+<footer>tissue is drawn for this page; details from my weekly lab updates · <a href="../index.html">home</a></footer>
+</main>
+<script src="../lib/tissue.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),T=window.Tissue;
+const seg=(el,cb)=>{el.onclick=e=>{const b=e.target.closest("button");if(!b)return;el.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));cb(b.dataset.v)}};
+// big offscreen section, 1200x800 = 2mm x 1.33mm
+const W=1200,H=800,MM=W/2,oh=document.createElement("canvas"),oi=document.createElement("canvas");oh.width=oi.width=W;oh.height=oi.height=H;
+const gh=oh.getContext("2d"),gi=oi.getContext("2d");
+T.he(gh,W,H,{seed:9});T.ihc(gi,W,H,{seed:9,membrane:.2});
+const r=T.rng(4);
+const band=(g,col)=>{g.fillStyle=col;g.beginPath();g.moveTo(0,0);for(let x=0;x<=W;x+=40)g.lineTo(x,90+Math.sin(x/90)*28);g.lineTo(W,0);g.fill()};
+band(gh,"rgba(120,40,140,.55)");band(gi,"rgba(60,70,140,.35)");
+gh.fillStyle=gi.fillStyle="#faf4ed";gh.beginPath();gi.beginPath();
+for(let x=0;x<=W;x+=40){gh.lineTo(x,30+Math.sin(x/70)*14);gi.lineTo(x,30+Math.sin(x/70)*14)}gh.lineTo(W,0);gh.lineTo(0,0);gh.fill();gi.lineTo(W,0);gi.lineTo(0,0);gi.fill();
+for(let k=0;k<7;k++){const cx=100+r()*1000,cy=220+r()*520,R=40+r()*50;for(let i=0;i<90;i++){const a=r()*6.28,d=Math.sqrt(r())*R,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d;
+ gh.fillStyle="rgba(70,25,100,.85)";gh.beginPath();gh.arc(x,y,3,0,7);gh.fill();
+ gi.strokeStyle="rgba(130,75,25,.9)";gi.lineWidth=3;gi.beginPath();gi.arc(x,y,6,0,7);gi.stroke();gi.fillStyle="rgba(60,70,140,.9)";gi.beginPath();gi.arc(x,y,3,0,7);gi.fill()}}
+const he=$("he"),hc=he.getContext("2d"),sec=$("sec"),win=$("win");let scale=.5,px=.5,py=.45;
+const fit=(c)=>{const w=c.clientWidth,d=devicePixelRatio||1;c.width=w*d;c.height=(c.clientHeight||w)*d;return c.getContext("2d")};
+const draw=()=>{const g=fit(he);g.drawImage(oh,0,0,he.width,he.height);
+ const s=scale*MM,x=Math.min(W-s,Math.max(0,px*W-s/2)),y=Math.min(H-s,Math.max(0,py*H-s/2)),k=he.clientWidth/W;
+ Object.assign(win.style,{left:x*k+"px",top:y*k+"px",width:s*k+"px",height:s*k+"px"});
+ for(const[id,src]of[["cH",oh],["cI",oi]]){const c=$(id),cg=fit(c);cg.imageSmoothingEnabled=true;cg.drawImage(src,x,y,s,s,0,0,c.width,c.height)}};
+const mv=e=>{const b=he.getBoundingClientRect();px=(e.clientX-b.left)/b.width;py=(e.clientY-b.top)/b.height;draw()};
+sec.addEventListener("pointermove",mv);sec.addEventListener("pointerdown",mv);
+seg($("sc"),v=>{scale=+v;draw()});new ResizeObserver(draw).observe(he);
+// metrics
+const S=256,refC=$("ref"),genC=$("gen");
+const meas=c=>{const g=c.getContext("2d"),d=g.getImageData(0,0,c.width,c.height).data;let br=0,bl=0,n=d.length/4;
+ for(let i=0;i<d.length;i+=4){const R=d[i],G=d[i+1],B=d[i+2];if(R>G&&G>B&&R-B>45&&R<210)br++;else if(B>R+15&&B>G&&B<190)bl++}return[br/n,bl/n]};
+const paint=(c,o)=>{c.width=c.height=S;T.ihc(c.getContext("2d"),S,S,{seed:21,...o})};
+paint(refC,{membrane:.7,density:1});const R0=meas(refC);
+const met=$("met");
+const upd=()=>{paint(genC,{membrane:+$("m").value/100,density:+$("d").value/100});const g=meas(genC),mx=[.4,.4];
+ const row=(n,v,rf,i,col)=>`<div class="r"><span>${n}</span><div class="t"><div class="f" style="width:${Math.min(100,v/mx[i]*100)}%;background:${col}"></div><span class="ref" style="left:${Math.min(100,rf/mx[i]*100)}%"></span></div><span>${(v*100).toFixed(1)}%</span></div>`;
+ const err=Math.abs(g[0]-R0[0])/R0[0]+Math.abs(g[1]-R0[1])/R0[1];
+ met.innerHTML=row("membrane stain",g[0],R0[0],0,"#9a5a1e")+row("nuclear density",g[1],R0[1],1,"#3b4f9a")+`<p class="lt">combined relative error <b style="color:var(--fg)">${(err*100).toFixed(0)}%</b> ${err<.12?"· close to the reference":"· drag the sliders toward the reference"}</p>`};
+$("m").oninput=$("d").oninput=upd;upd();
+// gradient flow diagram
+const N=[["H&E",10,14],["G_A",110,14],["fake IHC",210,14],["D_B features",345,14],["confusion loss",500,14]],fl=$("flow");
+const drawFlow=fix=>{let h="";N.forEach(n=>h+=`<rect x="${n[1]}" y="${n[2]}" width="${n[0].length*8+22}" height="34" rx="4"/><text x="${n[1]+11}" y="${n[2]+22}">${n[0]}</text>`);
+ for(let i=0;i<4;i++){const a=N[i],b=N[i+1],x1=a[1]+a[0].length*8+22,x2=b[1]-4;h+=`<line x1="${x1}" y1="31" x2="${x2}" y2="31" stroke="var(--muted)" marker-end="url(#ar)"/>`}
+ h+=`<path class="gr" d="M560 52 C560 105 400 105 400 52"/><path class="gr${fix?"":" cut"}" d="M380 52 C380 105 130 105 130 52" ${fix?'marker-end="url(#ag)"':""}/>`;
+ h+=fix?`<text x="130" y="140" fill="var(--ok)">gradient reaches the generator: the confusion loss trains G_A</text>`:`<text x="300" y="98" fill="var(--bad)">✕ .detach()</text><text x="110" y="140" fill="var(--bad)">gradient stops at the features: the confusion loss has zero effect</text>`;
+ fl.innerHTML=h};
+seg($("bug"),v=>drawFlow(v==="1"));drawFlow(false);
+
+}
+</script>
+</body>
+</html>

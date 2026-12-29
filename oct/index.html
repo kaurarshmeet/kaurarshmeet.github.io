@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OCT to virtual H&amp;E</title>
+<meta name="claude:search" content="An interactive research page about translating noninvasive OCT skin scans into virtual H&E histology without paired data. Drag a divider between drawn OCT and H&E tiles, step through a preprocessing ladder, see a blinded pathologist read as pie charts, run a region-map method step by step and browse 42 methods. Warm off-white, monospace.">
+<meta name="theme-color" content="#faf4ed">
+<link rel="stylesheet" href="../demo.css">
+</head>
+<body>
+<main>
+<a class="home" href="../index.html">← arshmeet kaur</a>
+<p class="eyebrow">winetraub lab · stanford · jun 2025 – now</p>
+<h1>OCT → virtual H&amp;E, without paired data</h1>
+<p class="lede">Hematoxylin-and-eosin (H&amp;E) staining of tissue is the gold standard for cancer diagnosis. However, it requires biopsy, which is invasive and time-consuming. In contrast, optical coherence tomography (OCT) captures diagnostic signals through noninvasive scanning. Since most pathologists and pathology tools are trained for H&amp;E, OCT-to-H&amp;E translation is useful for obtaining biopsy-level information from noninvasive scans. OCT-to-H&amp;E is a challenging unpaired image-to-image translation problem; pixel-aligned pairs are impossible to obtain, so neither training nor evaluation can rely on paired data.</p>
+<div class="stats">
+ <div><b>78% → 92%</b><span>BCC specificity in a blinded read, 100% sensitivity kept</span></div>
+ <div><b>42</b><span>methods tried, Aug – Nov 2026</span></div>
+</div>
+
+<section>
+ <h2>scan and stain</h2>
+ <p class="cap">One region per tissue class. Drag across the tile: left of the handle is the OCT scan, right is the real H&amp;E of the same region (co-located, not pixel-aligned).</p>
+ <div class="seg" id="roi"></div>
+ <div class="wipe" id="wipe" tabindex="0" aria-label="Drag to compare OCT and H&amp;E">
+  <img id="wR" alt=""><div class="wl"><img id="wO" alt=""></div>
+  <div class="wh"><span></span></div>
+  <i class="tagL">OCT</i><i class="tagR">H&amp;E</i>
+ </div>
+ <p class="note">For data privacy, these are AI illustrations: watercolor redraws of real validation tiles, color-matched to the originals. Fine detail such as individual nuclei is drawn, not measured.</p>
+</section>
+
+<section>
+ <h2>the preprocessing ladder</h2>
+ <p class="cap">Same CycleGAN, five datasets, each adding one preprocessing step. Score: does each generated region land nearest its own tissue class in UNI2 space? Chance is 1/9; real H&amp;E scores 0.839.</p>
+ <input type="range" id="rung" min="1" max="5" step="1" value="1" aria-label="Ladder rung">
+ <div class="ladder">
+  <div class="lpair"><img id="lO" alt=""><img id="lH" alt=""></div>
+  <div>
+   <p class="big" id="lN"></p>
+   <p id="lT" class="lt"></p>
+   <div class="acc" id="acc"></div>
+  </div>
+ </div>
+ <h3 class="sub">what each rung generates</h3>
+ <p class="cap">One region per class: the OCT input, the real H&amp;E, and the H&amp;E generated at every rung. The slider above highlights the current rung.</p>
+ <div class="seg" id="roi2"></div>
+ <div class="rungs" id="rg"></div>
+ <p class="note">For data privacy, these are AI illustrations of one validation ROI per class, color-matched to each original. Small differences between rungs may be softened.</p>
+</section>
+
+<section>
+ <h2>blinded pathologist read</h2>
+ <p class="cap">A dermatopathologist read virtual H&amp;E of the same validation regions blind, for two generations of models, and called each region basal cell carcinoma (BCC) or benign.</p>
+<div class="pies" id="pies"></div>
+ <p class="lt">Share of all regions read, by the reader's call. Every cancer was caught by both generations. The earlier false positives were generated dermis: dense purple texture in benign tissue that reads as tumour. Newer models also halved the number of regions the reader couldn't call.</p>
+</section>
+
+<section>
+ <h2>what's missing inside a gland</h2>
+ <p class="cap">Generated tissue can look right overall and still be made of the wrong things. To measure that, every pixel of a tile gets one of 8 tissue types, and we compare how much of each type real and generated tiles contain. Step through the method; it runs live on a drawn sebaceous gland.</p>
+ <div class="seg" id="stp"></div>
+ <div class="rmap">
+  <canvas id="rm" aria-label="Region map steps"></canvas>
+  <div><p class="big" id="sN"></p><p id="sT" class="lt"></p><div id="sX"></div></div>
+ </div>
+ <h3 class="sub">real vs generated sebaceous glands</h3>
+ <div class="bars" id="bars"></div>
+ <p class="lt">Mean area share over 23 sebaceous-gland validation tiles. The generator draws the outline of a gland and fills it with dense cells; sebocyte foam never appears, and the basal rim almost never does.</p>
+</section>
+
+<section>
+ <h2>42 methods, four months</h2>
+ <p class="cap">Every method the team tried, in order. Click a dot.</p>
+ <div class="seg" id="fam"></div>
+ <div class="strip" id="strip"></div>
+ <div class="mcard" id="mc"></div>
+</section>
+
+<footer>numbers from the draft preprint and the Bio-X poster · <a href="../index.html">home</a></footer>
+</main>
+<script src="methods.js"></script>
+<script src="oct.js"></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spatial GNNs for CAR-T response</title>
+<meta name="claude:search" content="An interactive research page about predicting CAR-T therapy response from spatial transcriptomics with graph neural networks. Click a cell to watch messages spread through a cell graph, scramble positions to remove space, and compare nine models fold by fold. Warm off-white, monospace, like a lab notebook.">
+<meta name="theme-color" content="#faf4ed">
+<link rel="stylesheet" href="../demo.css">
+<style>
+.gwrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+.models .r{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr) 92px;gap:10px;align-items:center;font-size:12.5px;padding:5px 0;border-top:1px solid var(--rule)}
+.models .t{position:relative;height:22px}
+.models .ax{position:absolute;inset:10px 0 auto 0;height:1px;background:var(--rule)}
+.models .sd{position:absolute;top:10px;height:2px;background:var(--c);opacity:.5}
+.models .mn{position:absolute;top:3px;width:3px;height:16px;margin-left:-1px;background:var(--c);border-radius:1px}
+.models .fd{position:absolute;top:7px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--c);opacity:.0;transition:opacity .3s}
+.models.folds .fd{opacity:.55}
+.models .r.dim{opacity:.3}
+.scale{position:relative;height:18px;font-size:11px;color:var(--muted);margin-left:calc(min(230px,100%) + 10px);margin-right:102px}
+.scale span{position:absolute;transform:translateX(-50%)}
+@media(max-width:640px){.gwrap{grid-template-columns:minmax(0,1fr)}.models .r{grid-template-columns:minmax(0,1fr) 70px}.models .t{grid-column:1/-1;grid-row:2}.scale{margin:0}}
+</style>
+</head>
+<body>
+<main>
+<a class="home" href="../index.html">← arshmeet kaur</a>
+<p class="eyebrow">good lab · stanford (CS273B) · mar – jun 2026 · team of five</p>
+<h1>Does space predict who responds to CAR-T?</h1>
+<p class="lede">CAR-T cell therapy works for about half of large B-cell lymphoma patients. We built graphs of single cells from spatial transcriptomics (275 tumor cores, 142 patients, ~6,000 genes per cell) and asked whether a graph neural network can tell responders from non-responders, and whether biology-shaped architectures help.</p>
+<div class="stats">
+ <div><b>0.80</b><span>patient-level AUROC, plain graph network</span></div>
+ <div><b>0.53</b><span>same features without space</span></div>
+ <div><b>0.69 vs 0.65</b><span>GO pathway modules vs random gene groups: no real gap</span></div>
+</div>
+
+<section>
+ <h2>a tumor core as a graph</h2>
+ <p class="cap">Each dot is a cell; edges join spatial neighbours. Click a cell to watch three rounds of message passing spread from it. Then scramble positions: same cells, same genes, no geometry. That's the non-spatial baseline.</p>
+ <div class="ctl">
+  <div class="seg" id="lay"><button data-v="s" aria-pressed="true">spatial</button><button data-v="x">scrambled</button></div>
+  <div class="seg" id="msk"><button data-v="0" aria-pressed="true">all features</button><button data-v="1">mask 15% (pretraining)</button></div>
+ </div>
+ <div class="gwrap">
+  <canvas id="g" aria-label="Cell graph"></canvas>
+  <div>
+   <p class="big" id="hop">click a cell</p>
+   <p class="lt" id="hopT">Each round, every cell mixes in its neighbours' features. After three rounds a cell's embedding reflects its whole neighbourhood, like how close T cells sit to tumor.</p>
+   <div class="legend" id="leg"></div>
+   <p class="lt" style="margin-top:14px">Illustrative core: synthetic positions and cell types drawn for this page, not patient data.</p>
+  </div>
+ </div>
+</section>
+
+<section>
+ <h2>nine graph setups, five folds each</h2>
+ <p class="cap">Patient-grouped 5-fold cross-validation. Bars are mean, whiskers ±1 standard deviation. Show the folds to see how noisy ~28 test patients per fold is.</p>
+ <div class="ctl">
+  <div class="seg" id="fv"><button data-v="0" aria-pressed="true">mean ± sd</button><button data-v="1">show folds</button></div>
+  <div class="seg" id="hl"><button data-v="all" aria-pressed="true">all</button><button data-v="go">GO vs random</button><button data-v="ph">one vs two phases</button></div>
+ </div>
+ <div class="scale" id="sc"></div>
+ <div class="models" id="mods"></div>
+ <p class="lt">Pathway modules lose the 4,598 genes outside GO sets, and the 0.04 gap between GO and random modules sits well inside fold-to-fold noise (sd 0.10–0.14). With 142 patients, the simplest end-to-end model wins.</p>
+</section>
+
+<footer>numbers from the CS273B final report · <a href="../index.html">home</a></footer>
+</main>
+<script src="gnn.js"></script>
+</body>
+</html>

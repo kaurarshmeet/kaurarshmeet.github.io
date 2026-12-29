@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arshmeet Kaur</title>
+<meta name="claude:search" content="A quiet, lowercase personal homepage on a warm off-white background for a Stanford computer science student doing machine learning research on medical imaging. A small timeline of colored bars sits above rows of research, posters, projects and publications, each row a title, a thin rule and the lab. Hovering a row lights its bar.">
+<meta name="description" content="Arshmeet Kaur, Stanford CS (AI), machine learning research on virtual histology.">
+<meta name="theme-color" content="#faf4ed">
+<style>
+:root{
+ color-scheme:light;
+ --bg:#faf4ed;--hover:#f2e9e1;--rule:#dfdad9;
+ --fg:#575279;--muted:#797593;--mark:#286983;
+ --sans:"Inter",system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+ --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:14px/1.6 var(--sans);color:var(--fg);background:var(--bg);text-transform:lowercase;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+::selection{background:#e7d2be}
+main{max-width:640px;margin:0 auto;padding:clamp(40px,9vh,96px) 24px 48px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+h1{margin:0;font-size:15px;font-weight:600;letter-spacing:-.01em}
+h1 .mail{white-space:nowrap;margin-left:4px;font:400 12.5px var(--mono);color:var(--muted)}
+.soc{display:flex;gap:10px}
+.soc a{display:inline-flex;padding:4px;color:var(--muted)}.soc a:hover{color:var(--fg)}
+.about{margin:12px 0 0;max-width:34em;text-wrap:pretty}
+.about a{background:linear-gradient(transparent 58%,color-mix(in srgb,var(--mark) 16%,transparent) 0)}
+.about a:hover{background:linear-gradient(transparent 58%,color-mix(in srgb,var(--mark) 30%,transparent) 0)}
+section{margin-top:28px}
+h2{margin:0 0 6px;font:400 12px/1 var(--mono);letter-spacing:.04em;color:var(--muted)}
+h2::before{content:"";display:inline-block;width:6px;height:6px;margin:0 8px 1px 0;border-radius:1px;background:var(--c);opacity:.8}
+#research,.cat-research{--c:#286983}#posters,.cat-posters{--c:#b4637a}#projects,.cat-projects{--c:#56949f}#publications,.cat-publications{--c:#907aa9}
+ul{list-style:none;margin:0;padding:0}
+.row{display:flex;align-items:center;gap:12px;margin:0 -12px;padding:3px 12px;border-radius:10px;line-height:28px;transition:background-color .15s}
+.row:hover,.row.lit{background:var(--hover)}
+.tag{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title{flex:none;white-space:nowrap;font-weight:500}
+.title+.tag{margin-left:-4px;color:var(--muted)}
+.row a::after{content:"↗";display:inline-block;margin-left:3px;font:12px var(--sans);color:var(--muted);opacity:.7;transition:transform .15s,opacity .15s}
+.row:hover a::after{opacity:1;transform:translate(1px,-1px)}
+.venue{color:var(--muted)}
+.line{flex:1;min-width:16px;height:1px;background:var(--rule)}
+.row:hover .line,.row.lit .line{background:var(--muted)}
+.where{flex:none;font:12.5px/28px var(--mono);color:var(--muted);white-space:nowrap}
+.where .o::before{content:"·";margin:0 .6em}
+.where .o:first-child::before{content:none}
+.tl{--span:calc(var(--end) - var(--start));margin:28px 0 0}
+.tl-scroll{overflow-x:auto;overflow-y:hidden;padding-bottom:6px}
+.tl-in{width:calc(var(--zoom,1)*100%)}
+.track{position:relative;height:calc(var(--lanes,3)*12px + 4px)}
+.bar{position:absolute;top:calc(var(--lane)*12px);height:12px;min-width:4px;left:calc((var(--y0) - var(--start))/var(--span)*100%);width:calc((var(--y1) - var(--y0))/var(--span)*100%);cursor:default}
+.bar::after{content:"";position:absolute;left:0;right:0;top:4px;height:4px;border-radius:2px;background:var(--c);opacity:.6;transition:opacity .15s,transform .15s}
+.has-lit .bar::after{opacity:.18}.has-lit .bar.lit::after{opacity:1;transform:scaleY(1.5)}
+.axis{position:relative;height:22px;border-top:1px solid var(--rule)}
+.tick{position:absolute;top:0;left:calc((var(--y) - var(--start))/var(--span)*100%);padding:5px 0 0 5px;font:11px/1 var(--mono);color:var(--muted)}
+.tick::before{content:"";position:absolute;left:0;top:0;height:5px;border-left:1px solid var(--rule)}
+.tick.now{transform:translateX(-100%);padding:5px 5px 0 0}.tick.now::before{left:auto;right:0}
+.cap{margin:2px 0 0;min-height:1.6em;font:12px/1.6 var(--mono)}
+.cap .w{color:var(--muted)}.cap .w::before{content:" · "}
+footer{margin-top:40px;font:12px var(--mono);color:var(--muted)}
+@media(prefers-reduced-motion:no-preference){
+ .row{animation:rise .5s ease both;animation-delay:calc(var(--i,0)*40ms)}
+ .line{transform-origin:left;animation:draw .8s ease both;animation-delay:calc(200ms + var(--i,0)*40ms)}
+ .bar{transform-origin:left;animation:draw .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(150ms + var(--i,0)*50ms)}}
+@keyframes rise{from{opacity:0;transform:translateY(4px)}}
+@keyframes draw{from{transform:scaleX(0)}}
+@media(max-width:560px){
+ main{padding:36px 20px 48px}
+ .row{flex-wrap:wrap;row-gap:0;padding-block:6px;line-height:1.45}
+ .tag{flex-basis:100%;white-space:normal}
+ .title+.tag{order:1;margin:0;font-size:13px}
+ .line{display:none}.title~.line{display:block}
+ .where{line-height:22px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="top">
+  <h1>Arshmeet Kaur <span class="mail">— arshmeet [at] stanford [dot] edu</span></h1>
+  <div class="soc">
+   <a href="https://github.com/kaurarshmeet" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.26 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a>
+   <a href="https://www.linkedin.com/in/kaurarshmeet/" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg></a>
+  </div>
+ </div>
+ <p class="about">CS (AI) undergrad at Stanford. Machine learning researcher at the Winetraub Lab.</p>
+</header>
+
+<figure class="tl" id="tl" aria-hidden="true">
+ <div class="tl-scroll"><div class="tl-in"><div class="track"></div><div class="axis"></div></div></div>
+ <p class="cap"></p>
+</figure>
+
+<section id="research"><h2>research</h2><ul></ul></section>
+<section id="posters"><h2>posters</h2><ul></ul></section>
+<section id="projects"><h2>projects</h2><ul></ul></section>
+<section id="publications"><h2>publications</h2><ul></ul></section>
+
+<footer>last updated dec 2026</footer>
+</main>
+<script>
+{
+// rows: t = title (projects), g = tag, v = venue, w = [lab, school], l = link, f/to = "YYYY-MM" | "now" for the timeline
+const D={
+ research:[
+  {g:"unpaired OCT-to-histology translation",w:["winetraub lab","stanford"],f:"2025-06",to:"now",n:"OCT-to-histology",l:"oct/index.html"},
+  {g:"domain adaptation for virtual staining",w:["winetraub lab","stanford"],l:"da/index.html"},
+  {g:"multi-agent LLMs for hypothesis generation",w:["winetraub lab","stanford"],l:"agents/index.html"},
+  {g:"spatial GNNs for CAR-T response",w:["good lab","stanford"],f:"2026-03",to:"2026-06",n:"spatial GNNs",l:"gnn/index.html"},
+  {g:"ML for imbalanced genetic data",w:["sarmadi","MIT"],f:"2023-06",to:"2024-07",n:"imbalanced genetic data",l:"imb/index.html"},
+  {g:"vanA resistance-gene homogeneity",w:["zarkan","cambridge"],f:"2023-06",to:"2024-09",n:"vanA homogeneity"}
+ ],
+ posters:[
+  {g:"OCT-to-histology translation",v:"@ CS Bio-X ’26",w:["bio-x fellow","stanford"],l:"oct/index.html"},
+  {g:"domain adaptation for image translation",v:"@ structural biology ’26",w:["stanford"],l:"da/index.html"}
+ ],
+ projects:[
+  {t:"robust virtual staining",g:"invariance regularizer for color shift",w:["stanford"],l:"dair/index.html"},
+  {t:"latex editor",g:"desktop editor built with claude code",w:["side project"]},
+  {t:"heap allocator",g:"malloc in C",w:["CS107"]},
+  {t:"scheme interpreter",g:"course project",w:["stanford"]}
+ ],
+ publications:[
+  {g:"ML techniques for imbalanced genetic data",v:"@ ann. data sci. ’25",w:["springer"],l:"https://doi.org/10.1007/s40745-024-00575-8"},
+  {g:"loss-of-function impact of genetic mutations",v:"@ adv. AI & ML ’24",w:["paper"]},
+  {g:"vanA gene homogeneity in clinical isolates",v:"@ research square",w:["preprint"]}
+ ]
+};
+const e=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+for(const k in D){
+ document.querySelector(`#${k} ul`).innerHTML=D[k].map(x=>{
+  const inner=e(x.g)+(x.v?` <span class="venue">${e(x.v)}</span>`:"");
+  const tag=x.l&&!x.t?`<a href="${e(x.l)}" >${inner}</a>`:inner;
+  return `<li><div class="row"${x.f?` data-from="${x.f}" data-to="${x.to}" data-name="${e(x.n)}"`:""}>`+
+   (x.t?`<span class="title">${x.l?`<a href="${e(x.l)}" rel="noreferrer">${e(x.t)}</a>`:e(x.t)}</span>`:"")+
+   `<span class="tag">${tag}</span><span class="line"></span><span class="where">${x.w.map(o=>`<span class="o">${e(o)}</span>`).join("")}</span></div></li>`}).join("");
+}
+const rows=[...document.querySelectorAll(".row")];rows.forEach((r,i)=>r.style.setProperty("--i",i));
+const M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],d=new Date(),NOW=d.getFullYear()+(d.getMonth()+(d.getDate()-1)/31)/12;
+const P=s=>{if(s==="now")return NOW;const[y,m]=s.split("-").map(Number);return y+(m-1)/12},L=s=>{if(s==="now")return"now";const[y,m]=s.split("-").map(Number);return M[m-1]+" "+y};
+const fig=document.getElementById("tl"),sc=fig.querySelector(".tl-scroll"),tr=fig.querySelector(".track"),ax=fig.querySelector(".axis"),cap=fig.querySelector(".cap");
+const it=rows.filter(r=>r.dataset.from).map(r=>({r,a:P(r.dataset.from),b:P(r.dataset.to)+(r.dataset.to==="now"?0:1/12),n:r.dataset.name,w:L(r.dataset.from)+" – "+L(r.dataset.to),c:r.closest("section").id})).sort((x,y)=>x.a-y.a);
+const first=Math.floor(it[0].a);
+fig.style.setProperty("--start",first);fig.style.setProperty("--end",NOW);fig.style.setProperty("--zoom",Math.max(1,(NOW-first)/(NOW-2023)));
+const ends=[];it.forEach(x=>{let k=ends.findIndex(v=>v+.2<=x.a);if(k<0)k=ends.length;ends[k]=x.b;x.k=k});
+fig.style.setProperty("--lanes",ends.length);
+let lit=null;
+const light=x=>{if(lit===x)return;if(lit){lit.r.classList.remove("lit");lit.bar.classList.remove("lit")}lit=x;fig.classList.toggle("has-lit",!!x);cap.textContent="";if(!x)return;x.r.classList.add("lit");x.bar.classList.add("lit");const a=document.createElement("span"),b=document.createElement("span");a.textContent=x.n;b.className="w";b.textContent=x.w;cap.append(a,b)};
+it.forEach((x,i)=>{const b=document.createElement("span");b.className="bar cat-"+x.c;b.style.cssText=`--y0:${x.a};--y1:${x.b};--lane:${x.k};--i:${i}`;x.bar=b;tr.appendChild(b);
+ b.onmouseenter=()=>light(x);b.onmouseleave=()=>light(null);
+ x.r.addEventListener("mouseenter",()=>light(x));x.r.addEventListener("mouseleave",()=>light(null));
+ x.r.addEventListener("click",ev=>{ev.stopPropagation();light(lit===x?null:x)})});
+document.addEventListener("click",()=>light(null));
+for(let y=first;y<=NOW-.4;y++){const t=document.createElement("span");t.className="tick";t.style.setProperty("--y",y);t.textContent=y;ax.appendChild(t)}
+const nw=document.createElement("span");nw.className="tick now";nw.style.setProperty("--y",NOW);nw.textContent="now";ax.appendChild(nw);
+sc.scrollLeft=sc.scrollWidth;
+}
+</script>
+</body>
+</html>

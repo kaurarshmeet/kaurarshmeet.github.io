@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-agent hypothesis generation</title>
+<meta name="claude:search" content="An interactive page about using a team of LLM agents with a literature-search tool to generate glioblastoma research hypotheses. Step through the project as agents speak around a table, a custom PubMed tool fetches papers and a critic pushes back. Warm off-white, monospace.">
+<meta name="theme-color" content="#faf4ed">
+<link rel="stylesheet" href="../demo.css">
+<style>
+.room{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px;align-items:start}
+svg.tab{width:100%;height:auto;display:block}
+svg.tab text{font:11px var(--mono);fill:var(--fg)}
+.ag circle{fill:var(--panel);stroke:var(--rule);stroke-width:1.5;transition:fill .3s,stroke .3s}
+.ag.on circle{fill:var(--acc);stroke:var(--acc)}.ag.on text.i{fill:#fff}
+.ag.tool circle{stroke-dasharray:3 3}
+.ln{stroke:var(--rule);stroke-width:1}.ln.on{stroke:var(--acc);stroke-width:2.5}
+.log{height:340px;overflow:auto;border:1px solid var(--rule);border-radius:6px;padding:10px 12px;font-size:13px;background:var(--bg)}
+.log p{margin:0 0 10px}.log b{font-weight:600}.log .tool{color:var(--acc)}.log .crit{color:var(--warn)}.log .ok{color:var(--ok)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btns button{appearance:none;border:1px solid var(--rule);background:var(--panel);color:var(--fg);font:13px var(--mono);padding:8px 14px;min-height:36px;border-radius:4px;cursor:pointer}
+.score{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.score div{border-top:1px solid var(--rule);padding-top:6px}.score b{display:block;font:500 22px var(--sans)}.score span{font-size:11.5px;color:var(--muted)}
+@media(max-width:640px){.room{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<a class="home" href="../index.html">← arshmeet kaur</a>
+<p class="eyebrow">winetraub lab · stanford · 2025</p>
+<h1>Can a team of LLM agents propose good hypotheses?</h1>
+<p class="lede">The lab wanted to know how the OCT-to-H&amp;E tool could apply to glioblastoma research, so I set up the Zou Lab's Virtual Lab: a PI agent, specialist agents and a scientific critic who hold meetings. When its built-in literature tool turned out to be broken, I wrote a PubMed search tool for the agents. Then I wrote up when the lab should use it, and when not to.</p>
+<div class="stats">
+ <div><b>5 × ~20</b><span>queries per agent, papers read and summarized per query</span></div>
+ <div><b>fixed</b><span>agents citing papers that don't exist, by changing the search tool</span></div>
+ <div><b>either/or</b><span>the kind of question agent teams handle well</span></div>
+</div>
+
+<section>
+ <h2>replay the project</h2>
+ <p class="cap">Step through what happened, from my weekly lab updates. Quoted agent output is real; everything else is my summary.</p>
+ <div class="ctl"><div class="seg" id="q"><button data-v="0" aria-pressed="true">1 · setup</button><button data-v="1">2 · first meetings</button><button data-v="2">3 · search tool</button><button data-v="3">4 · verdict</button></div>
+ <div class="btns"><button id="play">▶ play</button><button id="step">step</button></div></div>
+ <div class="room">
+  <svg class="tab" id="tab" viewBox="0 0 320 300" aria-label="Agents around a table"></svg>
+  <div><div class="log" id="log" aria-live="polite"></div></div>
+ </div>
+</section>
+
+<section>
+ <h2>what I told the lab</h2>
+ <div class="stats">
+  <div><b>decisions</b><span>Zou Lab framed their project as either/or calls (nanobodies or antibodies?). Agent teams are good at that.</span></div>
+  <div><b>open questions</b><span>every meeting opens a fresh thread, so agents need all the context restated. Specific hypotheses took heavy tuning.</span></div>
+  <div><b>time cost</b><span>the plumbing (meetings, summaries, paper search) brings its own technical problems and can waste time.</span></div>
+ </div>
+ <p class="lt">Where I landed after reading the papers myself: predict Ding et al.'s (2025) glioma subtypes CS1, CS2 and CS3 and the GloMICS score from H&amp;E alone, then apply that to virtual H&amp;E from OCT, with attention maps to show which tissue features drive each subtype.</p>
+</section>
+
+<footer>from my weekly lab updates · <a href="../index.html">home</a></footer>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const A=[["PI","PI agent",160,40],["S1","specialist",270,120],["S2","specialist",230,250],["CR","critic",90,250],["PM","PubMed tool",50,120],["ME","me",160,150]];
+const svg=$("tab");
+svg.innerHTML=A.slice(0,5).map((a,i)=>`<line class="ln" id="l${i}" x1="160" y1="150" x2="${a[2]}" y2="${a[3]}"/>`).join("")+
+ A.map((a,i)=>`<g class="ag${a[0]==="PM"?" tool":""}" id="a${i}"><circle cx="${a[2]}" cy="${a[3]}" r="22"/><text class="i" x="${a[2]}" y="${a[3]+4}" text-anchor="middle">${a[0]}</text><text x="${a[2]}" y="${a[3]+38}" text-anchor="middle" fill="var(--muted)">${a[1]}</text></g>`).join("");
+const S=[
+ [[5,"Cloned zou-group/virtual-lab and read the paper. Wrote glioblastoma_constants: the background prompt, agent roles and meeting settings."],
+  [5,"Multi-round meetings kept failing and some weren't saved, which broke the merge meetings that combine them. A 12k-token prompt was billed as 60k."],
+  [5,"Ported the code to Python 3.11 and moved to Colab. Most non-key errors went away.","ok"]],
+ [[0,"\u201cBiomarker discovery: by correlating OCT-derived virtual H&E images with molecular and genetic data, we could identify new biomarkers for glioblastoma prognosis and treatment stratification.\u201d"],
+  [1,"Use the OCT-to-H&E tool to track tumor margins."],
+  [5,"Promising but broad, and close to Hollon et al. (Nature Medicine, 2023).","c"],
+  [5,"Meaningful discussions, but never specific enough. They needed papers."]],
+ [[4,"Built-in PubMed tool calls a gateway to a database that no longer exists.","t"],
+  [5,"Wrote PUBMED_SEARCH_TOOL into the library: an agent-to-topic map; each agent writes 5 queries; each query fetches, reads and summarizes ~20 papers.","t"],
+  [5,"Discussions now cite papers, some of which don't exist.","c"],
+  [5,"Changed the tool so agents only cite what it returned. Made-up citations stopped; large prompts started crashing runs.","ok"]],
+ [[5,"Specific hypotheses keep needing more tuning and more context per meeting.","c"],
+  [5,"Agents are useful for either/or decisions, the way Zou Lab used them, not for generating new directions.","ok"],
+  [5,"Read the papers myself; proposed predicting CS1/CS2/CS3 glioma subtypes from virtual H&E.","ok"]]];
+let st=0,i=0,timer=0;
+const light=k=>A.forEach((_,j)=>{$("a"+j).classList.toggle("on",j===k);const l=$("l"+j);if(l)l.classList.toggle("on",j===k)});
+const reset=()=>{i=0;$("log").innerHTML="";light(-1);clearInterval(timer);timer=0;$("play").textContent="▶ play"};
+const step=()=>{const L=S[st];if(i>=L.length){if(st<3){st++;i=0;$("q").querySelectorAll("button").forEach((b,j)=>b.setAttribute("aria-pressed",j===st));const h=document.createElement("p");h.className="tool";h.textContent="— "+$("q").children[st].textContent+" —";$("log").append(h)}else{clearInterval(timer);timer=0;$("play").textContent="↺ replay";return false}}
+ const [k,txt,f]=S[st][i++];light(k);const p=document.createElement("p");const b=document.createElement("b");b.textContent=A[k][1]+": ";p.append(b,document.createTextNode(txt));
+ if(f==="t")p.className="tool";if(f==="c")p.className="crit";if(f==="ok")p.className="ok";$("log").append(p);$("log").scrollTop=1e6;return true};
+$("step").onclick=()=>{if(st===3&&i>=S[3].length){st=0;reset()}step()};
+$("play").onclick=()=>{if(timer){clearInterval(timer);timer=0;$("play").textContent="▶ play";return}if(st===3&&i>=S[3].length){st=0;reset()}step();timer=setInterval(step,1800);$("play").textContent="❚❚ pause"};
+$("q").onclick=e=>{const b=e.target.closest("button");if(!b)return;$("q").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));st=+b.dataset.v;reset()};
+reset();step();
+}
+</script>
+</body>
+</html>
